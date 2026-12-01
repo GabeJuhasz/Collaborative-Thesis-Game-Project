@@ -27,7 +27,7 @@ public class ForestScatter : MonoBehaviour
     [SerializeField, HideInInspector] GameObject generatedForest;
 
     const int AttemptsPerCell = 32;
-    const int MaximumCells = 5000;
+    const int MaximumCells = 50000;
     const float BankGap = 5f;
     const float CanopyGap = 2f;
 
