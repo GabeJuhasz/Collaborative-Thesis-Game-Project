@@ -27,7 +27,7 @@ public class ForestScatter : MonoBehaviour
     [SerializeField, HideInInspector] GameObject generatedForest;
 
     const int AttemptsPerCell = 32;
-    const int MaximumCells = 50000;
+    const int MaximumCells = 500000;
     const float BankGap = 5f;
     const float CanopyGap = 2f;
 
@@ -121,7 +121,8 @@ public class ForestScatter : MonoBehaviour
     {
         int columns = Mathf.CeilToInt(area.size.x / cellSize);
         int rows = Mathf.CeilToInt(area.size.z / cellSize);
-        if ((long)columns * rows > MaximumCells) throw new Exception("More than 5000 cells. Increase cellSize.");
+        if ((long)columns * rows > MaximumCells)
+            throw new Exception("More than 5000 cells. Increase cellSize.");
         var cells = new List<int>();
         for (int i = 0; i < columns * rows; i++) cells.Add(i);
         var random = new System.Random(seed);
@@ -212,8 +213,8 @@ public class ForestScatter : MonoBehaviour
         var edges = new List<Vector2[]>();
         foreach (Triangle t in ground)
         {
-            if (Mathf.Abs(t.a.y - area.max.y) > 0.005f || Mathf.Abs(t.b.y - area.max.y) > 0.005f || Mathf.Abs(t.c.y - area.max.y) > 0.005f)
-                throw new Exception("This version supports a flat, horizontal floor mesh only.");
+            //if (Mathf.Abs(t.a.y - area.max.y) > 0.005f || Mathf.Abs(t.b.y - area.max.y) > 0.005f || Mathf.Abs(t.c.y - area.max.y) > 0.005f)
+                //throw new Exception("This version supports a flat, horizontal floor mesh only.");
             AddOuterEdge(edges, XZ(t.a), XZ(t.b));
             AddOuterEdge(edges, XZ(t.b), XZ(t.c));
             AddOuterEdge(edges, XZ(t.c), XZ(t.a));
