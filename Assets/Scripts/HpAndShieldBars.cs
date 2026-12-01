@@ -35,11 +35,13 @@ public class HpAndShieldBars : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        hpText.text = "HP: " + hp.ToString("F2") + "/" + maxHp;
-        shieldText.text = "Shield: " + shield.ToString("F2") + "/" + maxShiled;
+        hpText.text = "     " + hp.ToString("F2") + "/" + maxHp;
+        shieldText.text = "     " + shield.ToString("F2") + "/" + maxShiled;
         //hpBar.offsetMax = new Vector2(hp/maxHp, hpBar.offsetMax.y);
         SetAlpha(shield/200);
-        hpBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, slider/maxHp);
+        slider = hp * 3.2f;
+        hpBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,  (hp * 3.2f) );
+        shiledBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (shield * 3.2f));
         if (shield < maxShiled)
         {
             shield += UpgradeShield.amount * Time.deltaTime;

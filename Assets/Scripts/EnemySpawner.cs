@@ -32,6 +32,9 @@ public class EnemySpawner : MonoBehaviour
     public ObjectiveCheck objective;
 
     public bool tower;
+    public bool rescue;
+
+    public float rescueNum;
 
     public float towerNum;
     public static float missionNum;
@@ -41,17 +44,43 @@ public class EnemySpawner : MonoBehaviour
     //public TMP_Text inOut;
 
     public GameObject player;
+
+    //public GameObject missionPrefab;
+    public GameObject missionMarkerprefab;
+
+    public RescuePerson rescuePeople;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         player = GameObject.FindWithTag("Player");
         missionMarker = GameObject.FindAnyObjectByType<MissionMarkerHUD>();
+        Vector3 spawnPosition = transform.position;
+        //missionMarker = Instantiate(missionMarkerprefab, spawnPosition, Quaternion.identity);
+
         missionNum = 1;
 
         if (tower)
         {
             missionNumText = GameObject.Find("Mission Tower Num").GetComponent<TMP_Text>();
             //objective = GameObject.FindAnyObjectByType<ObjectiveCheck>().GetComponent<ObjectiveCheck>();
+        }
+
+        if (rescue)
+        {
+            missionNumText = GameObject.Find("Mission Tower Num").GetComponent<TMP_Text>();
+            objective = GameObject.FindAnyObjectByType<ObjectiveCheck>().GetComponent<ObjectiveCheck>();
+            //rescuePeople = GameObject.FindAnyObjectByType<RescuePerson>().GetComponent<RescuePerson>();
+            //for (int i = 0; i < objective.peopleToRescue; i++)
+            //{
+            //if (missionNum == i)
+            //if (rescueNum == i)
+            //{
+            //    missionMarker.missionPoint = rescuePeople.person.transform;
+            //}
+            //}
+            missionMarker.missionPoint = rescuePeople.people[0].transform;
+
         }
         
     }
@@ -72,6 +101,35 @@ public class EnemySpawner : MonoBehaviour
         if (Input.GetKeyDown("k"))
         {
             print(missionNum);
+        }
+
+        if (rescue)
+        {
+            missionNumText.text = "Rescue " + (objective.peopleToRescue - ObjectiveCheck.peopleRescued) + " people.";
+            
+
+
+            if (rescuePeople.done && !dead)
+            {
+                dead = true;
+                missionNum = rescueNum + 1;
+                //for (int i = 0; i < objective.peopleToRescue;i++)
+                //{
+                    
+                    //if (missionNum == i && rescueNum == i) 
+                    //{
+                        //print("mission Number: " + missionNum + "rescueNumber: " + rescueNum);
+                        //if (rescueNum == i)
+                        //{
+                            missionMarker.missionPoint = rescuePeople.people[(int)missionNum].transform;
+                           // print("Rescued: " + rescueNum);
+                        //}
+                    //}
+                   
+                //}
+                
+                
+            }
         }
 
         if (tower)
