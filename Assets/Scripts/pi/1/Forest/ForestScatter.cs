@@ -15,6 +15,10 @@ public class ForestScatter : MonoBehaviour
     public GameObject treeTemplate;
     public MeshFilter floor;
     public MeshFilter[] riverAndMountains;
+    [Tooltip("Place objects on the floor mesh at their actual X/Z coordinates.")]
+    public bool followFloorSurface;
+    [Tooltip("On uneven ground, place each direct child separately. Use for groups of houses.")]
+    public bool groundChildrenSeparately;
 
     [Header("Random Placement (1 unit = 1 metre)")]
     public int seed = 20261024;
@@ -49,6 +53,33 @@ public class ForestScatter : MonoBehaviour
         }
     }
 
+    // Each bucket holds only the nearby geometry or objects a candidate can touch.
+    class SpatialGrid<T>
+    {
+        readonly float size;
+        readonly Dictionary<Vector2Int, List<T>> buckets = new Dictionary<Vector2Int, List<T>>();
+        readonly List<T> empty = new List<T>();
+
+        public SpatialGrid(float size) { this.size = size; }
+
+        Vector2Int Cell(Vector2 point) => Vector2Int.FloorToInt(point / size);
+
+        public void Add(T item, Vector2 min, Vector2 max, float padding)
+        {
+            Vector2 extent = Vector2.one * padding;
+            Vector2Int low = Cell(min - extent), high = Cell(max + extent);
+            for (int x = low.x; x <= high.x; x++)
+            for (int z = low.y; z <= high.y; z++)
+            {
+                var key = new Vector2Int(x, z);
+                if (!buckets.TryGetValue(key, out var bucket)) buckets.Add(key, bucket = new List<T>());
+                bucket.Add(item);
+            }
+        }
+
+        public List<T> At(Vector2 point) => buckets.TryGetValue(Cell(point), out var bucket) ? bucket : empty;
+    }
+
     [ContextMenu("Generate Forest")]
     public void GenerateTrees()
     {
@@ -61,7 +92,10 @@ public class ForestScatter : MonoBehaviour
             foreach (MeshFilter mesh in riverAndMountains) blocked.AddRange(ReadTriangles(mesh));
             List<Vector2[]> edges = GetFloorEdges(ground, out Bounds floorBounds);
             Bounds treeBounds = GetTreeBounds(treeTemplate);
-            List<TreeSpot> spots = ChoosePositions(ground, blocked, edges, floorBounds, treeBounds);
+            float bucketSize = Mathf.Max(32f, cellSize);
+            var surface = new SpatialGrid<Triangle>(bucketSize);
+            foreach (Triangle t in ground) surface.Add(t, t.min, t.max, 0);
+            List<TreeSpot> spots = ChoosePositions(surface, blocked, edges, floorBounds, treeBounds, bucketSize);
             if (spots.Count == 0) throw new Exception("No valid positions found. Check the area and spacing.");
 
             newForest = new GameObject("Generated Forest");
@@ -78,7 +112,15 @@ public class ForestScatter : MonoBehaviour
                 Bounds actual = GetTreeBounds(tree);
                 if (actual.size.y > 100f || Mathf.Abs(actual.size.y - spot.height) > 0.01f)
                     throw new Exception("Tree height does not match the settings. This generation was cancelled.");
-                tree.transform.position += Vector3.up * (floorBounds.max.y + 0.01f - actual.min.y);
+                if (followFloorSurface)
+                {
+                    SeatOnSurface(tree.transform, actual, surface);
+                    if (groundChildrenSeparately)
+                        foreach (Transform child in tree.transform)
+                            if (child.gameObject.activeInHierarchy)
+                                SeatOnSurface(child, GetTreeBounds(child.gameObject), surface);
+                }
+                else tree.transform.position += Vector3.up * (floorBounds.max.y + 0.01f - actual.min.y);
             }
 
             Undo.IncrementCurrentGroup();
@@ -117,12 +159,13 @@ public class ForestScatter : MonoBehaviour
         EditorSceneManager.MarkSceneDirty(gameObject.scene);
     }
 
-    List<TreeSpot> ChoosePositions(List<Triangle> ground, List<Triangle> blocked, List<Vector2[]> edges, Bounds area, Bounds treeBounds)
+    List<TreeSpot> ChoosePositions(SpatialGrid<Triangle> surface, List<Triangle> blocked,
+        List<Vector2[]> edges, Bounds area, Bounds treeBounds, float bucketSize)
     {
         int columns = Mathf.CeilToInt(area.size.x / cellSize);
         int rows = Mathf.CeilToInt(area.size.z / cellSize);
         if ((long)columns * rows > MaximumCells)
-            throw new Exception("More than 5000 cells. Increase cellSize.");
+            throw new Exception("More than " + MaximumCells + " cells. Increase cellSize.");
         var cells = new List<int>();
         for (int i = 0; i < columns * rows; i++) cells.Add(i);
         var random = new System.Random(seed);
@@ -137,6 +180,13 @@ public class ForestScatter : MonoBehaviour
         Vector2 halfSize = XZ(treeBounds.extents);
         Vector2 offset = XZ(treeBounds.center) - sourcePosition;
         float sourceRadius = new Vector2(Mathf.Abs(offset.x) + halfSize.x, Mathf.Abs(offset.y) + halfSize.y).magnitude;
+        float maxRadius = sourceRadius * (maximumHeight / treeBounds.size.y);
+        var boundaries = new SpatialGrid<Vector2[]>(bucketSize);
+        foreach (var edge in edges)
+            boundaries.Add(edge, Vector2.Min(edge[0], edge[1]), Vector2.Max(edge[0], edge[1]), maxRadius);
+        var exclusions = new SpatialGrid<Triangle>(bucketSize);
+        foreach (var t in blocked) exclusions.Add(t, t.min, t.max, maxRadius + BankGap);
+        var neighbours = new SpatialGrid<TreeSpot>(bucketSize);
         for (int i = 0; i < cells.Count; i++)
         {
             CheckCancel("Choosing tree positions", i, cells.Count);
@@ -150,13 +200,15 @@ public class ForestScatter : MonoBehaviour
             {
                 Vector2 point = new Vector2(RandomValue(random, left, Mathf.Min(left + cellSize, area.max.x)),
                     RandomValue(random, bottom, Mathf.Min(bottom + cellSize, area.max.z)));
-                if (!ground.Exists(t => InsideTriangle(point, t))) continue;
-                if (edges.Exists(e => DistanceToEdge(point, e[0], e[1]) <= radius)) continue;
-                if (blocked.Exists(t => TouchesTriangle(point, t, radius + BankGap))) continue;
+                if (!surface.At(point).Exists(t => InsideTriangle(point, t))) continue;
+                if (boundaries.At(point).Exists(e => DistanceToEdge(point, e[0], e[1]) <= radius)) continue;
+                if (exclusions.At(point).Exists(t => TouchesTriangle(point, t, radius + BankGap))) continue;
                 if (TooClose(point, radius, sourcePosition, sourceRadius)) continue;
-                if (spots.Exists(other => TooClose(point, radius, other.position, other.radius))) continue;
-                spots.Add(new TreeSpot { position = point, height = height, scale = scale,
-                    radius = radius, angle = RandomValue(random, 0f, 360f) });
+                if (neighbours.At(point).Exists(other => TooClose(point, radius, other.position, other.radius))) continue;
+                var spot = new TreeSpot { position = point, height = height, scale = scale,
+                    radius = radius, angle = RandomValue(random, 0f, 360f) };
+                spots.Add(spot);
+                neighbours.Add(spot, point, point, Mathf.Max(minimumDistance, maxRadius + radius + CanopyGap));
                 break;
             }
         }
@@ -210,24 +262,55 @@ public class ForestScatter : MonoBehaviour
         foreach (Triangle t in ground) { area.Encapsulate(t.a); area.Encapsulate(t.b); area.Encapsulate(t.c); }
         ground.RemoveAll(t => Vector3.Cross(t.b - t.a, t.c - t.a).y <= 0.00001f);
         if (ground.Count == 0) throw new Exception("The floor mesh has no upward-facing surface.");
-        var edges = new List<Vector2[]>();
+        // Shared triangle edges cancel in pairs. Only the outside contour is a placement boundary.
+        var outer = new HashSet<(Vector2, Vector2)>();
         foreach (Triangle t in ground)
         {
-            //if (Mathf.Abs(t.a.y - area.max.y) > 0.005f || Mathf.Abs(t.b.y - area.max.y) > 0.005f || Mathf.Abs(t.c.y - area.max.y) > 0.005f)
-                //throw new Exception("This version supports a flat, horizontal floor mesh only.");
-            AddOuterEdge(edges, XZ(t.a), XZ(t.b));
-            AddOuterEdge(edges, XZ(t.b), XZ(t.c));
-            AddOuterEdge(edges, XZ(t.c), XZ(t.a));
+            ToggleEdge(outer, XZ(t.a), XZ(t.b));
+            ToggleEdge(outer, XZ(t.b), XZ(t.c));
+            ToggleEdge(outer, XZ(t.c), XZ(t.a));
         }
-        if (edges.Count == 0) throw new Exception("Could not identify the floor boundary.");
+        if (outer.Count == 0) throw new Exception("Could not identify the floor boundary.");
+        var edges = new List<Vector2[]>(outer.Count);
+        foreach (var (a, b) in outer) edges.Add(new[] { a, b });
         return edges;
     }
 
-    static void AddOuterEdge(List<Vector2[]> edges, Vector2 a, Vector2 b)
+    static void ToggleEdge(HashSet<(Vector2, Vector2)> edges, Vector2 a, Vector2 b)
     {
-        int match = edges.FindIndex(e => (e[0].Equals(a) && e[1].Equals(b)) || (e[0].Equals(b) && e[1].Equals(a)));
-        if (match >= 0) edges.RemoveAt(match);
-        else edges.Add(new[] { a, b });
+        var key = (a.x < b.x || (a.x == b.x && a.y <= b.y)) ? (a, b) : (b, a);
+        if (!edges.Add(key)) edges.Remove(key);
+    }
+
+    // Use the visible footprint: a template's pivot may be far outside the model.
+    static void SeatOnSurface(Transform item, Bounds bounds, SpatialGrid<Triangle> surface)
+    {
+        Vector2 center = XZ(bounds.center);
+        Vector2 half = XZ(bounds.extents) * 0.5f;
+        float centerY = SurfaceHeight(surface, center);
+        float lowY = centerY;
+        for (int x = -1; x <= 1; x += 2)
+        for (int z = -1; z <= 1; z += 2)
+            lowY = Mathf.Min(lowY, SurfaceHeight(surface, center + new Vector2(x * half.x, z * half.y)));
+
+        // Seat the downhill side, but keep small houses visible on a steep dune.
+        float baseY = Mathf.Max(lowY, centerY - 0.2f * bounds.size.y) - 0.02f;
+        item.position += Vector3.up * (baseY - bounds.min.y);
+    }
+
+    static float SurfaceHeight(SpatialGrid<Triangle> surface, Vector2 point)
+    {
+        float highest = float.NegativeInfinity;
+        foreach (Triangle t in surface.At(point))
+        {
+            if (!InsideTriangle(point, t)) continue;
+            Vector2 ab = XZ(t.b - t.a), ac = XZ(t.c - t.a), ap = point - XZ(t.a);
+            float area = Cross(ab, ac);
+            float u = Cross(ap, ac) / area, v = Cross(ab, ap) / area;
+            highest = Mathf.Max(highest, t.a.y + u * (t.b.y - t.a.y) + v * (t.c.y - t.a.y));
+        }
+        if (float.IsNegativeInfinity(highest)) throw new Exception("No floor surface under an object's footprint.");
+        return highest;
     }
 
     static Bounds GetTreeBounds(GameObject tree)
