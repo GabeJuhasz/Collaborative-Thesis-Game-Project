@@ -8,6 +8,8 @@ public class Move3Dnew : MonoBehaviour
     public float rotSpeed = 1f;
     public float speed = 1f;
     public float flightSpeed = 1f;
+
+    public static bool inWall;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -30,6 +32,11 @@ public class Move3Dnew : MonoBehaviour
         }
 
         if (Input.GetKey("s"))
+        {
+            transform.Translate(Vector3.forward * -speed * Time.deltaTime);
+        }
+
+        if (inWall)
         {
             transform.Translate(Vector3.forward * -speed * Time.deltaTime);
         }

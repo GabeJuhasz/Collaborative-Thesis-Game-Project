@@ -30,26 +30,31 @@ public class HoverAPlanet : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             if (planetNumber == 1)
             {
                 orbit.call2 = true;
+                LevelTracker.level = "Level 1";
             }
 
             if (planetNumber == 2)
             {
                 orbit.call1 = true;
+                LevelTracker.level = "Level 1";
             }
 
             if (planetNumber == 3)
             {
                 orbit.call3 = true;
+                LevelTracker.level = "Level 1";
             }
 
             if (planetNumber == 4)
             {
                 orbit.call4 = true;
+                LevelTracker.level = "Level 1";
             }
 
             if (planetNumber == 5)
             {
                 orbit.call5 = true;
+                LevelTracker.level = "Level 1";
             }
         }
 
@@ -58,6 +63,6 @@ public class HoverAPlanet : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     public void OnPointerExit(PointerEventData eventData)
     {
-
+        LevelTracker.level = "Level 1";
     }
 }

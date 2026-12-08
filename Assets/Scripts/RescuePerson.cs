@@ -21,6 +21,8 @@ public class RescuePerson : MonoBehaviour
     public GameObject[] people;
 
     public RectTransform progressBar;
+
+    public GameObject progressBack;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -40,9 +42,10 @@ public class RescuePerson : MonoBehaviour
     void OnTriggerStay(Collider other)
     {
         progressBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (checkpoints * 64f));
-        progressBar.gameObject.SetActive(true);
+        
         if (other != null && other.name == "Space Ship") 
         {
+            progressBack.gameObject.SetActive(true);
             timer += Time.deltaTime;
             if (timer > 1)
             {
@@ -54,11 +57,16 @@ public class RescuePerson : MonoBehaviour
                 
                 if (lastDistance == Vector3.Distance(other.transform.position, transform.position))
                 {
-                    checkpoints += 1;
-                    progressBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (checkpoints * 64f));
+                    if (checkpoints < victoryAmount)
+                    {
+                        checkpoints += 1;
+                    }
+                    
+                    //progressBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (checkpoints * 64f));
                 }
                 lastDistance = Vector3.Distance(other.transform.position, transform.position);
             }
+            progressBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (checkpoints * 64f));
         }
     }
 
@@ -67,7 +75,7 @@ public class RescuePerson : MonoBehaviour
        
         if (other.name == "Space Ship")
         {
-            progressBar.gameObject.SetActive(false);
+            progressBack.gameObject.SetActive(false);
             print(other.name);
         }
             

@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 public class EnemySpawner : MonoBehaviour
 {
@@ -50,6 +51,8 @@ public class EnemySpawner : MonoBehaviour
 
     public RescuePerson rescuePeople;
 
+    public GameObject[] towers;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -64,6 +67,7 @@ public class EnemySpawner : MonoBehaviour
         {
             missionNumText = GameObject.Find("Mission Tower Num").GetComponent<TMP_Text>();
             //objective = GameObject.FindAnyObjectByType<ObjectiveCheck>().GetComponent<ObjectiveCheck>();
+            missionMarker.missionPoint = towers[0].transform;
         }
 
         if (rescue)
@@ -88,6 +92,9 @@ public class EnemySpawner : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        //print(missionMarker.marker); 
+        //missionMarkerprefab.SetActive(true);
+
         if (progress < spawnSpeed)
         {
             progress += Time.deltaTime;
@@ -101,6 +108,7 @@ public class EnemySpawner : MonoBehaviour
         if (Input.GetKeyDown("k"))
         {
             print(missionNum);
+            SceneManager.LoadScene("Inventory");
         }
 
         if (rescue)
@@ -140,15 +148,19 @@ public class EnemySpawner : MonoBehaviour
                 floorZone.SetActive(false);
                 floorZoneDone.SetActive(true);
 
-                if (missionNum < 11)
+                if (missionNum < towers.Length)
                 {
                     missionNum = towerNum + 1f;
                     ObjectiveCheck.towersBroken++;
+
+                    missionMarker.missionPoint = towers[(int)missionNum].transform;
                 }
 
             }
 
             missionNumText.text = "Destroy Tower " + missionNum;
+            
+            /*
             if (missionNum == 1)
             {
                 if (towerNum == 1)
@@ -236,6 +248,7 @@ public class EnemySpawner : MonoBehaviour
                     missionMarker.missionPoint = floorZone.gameObject.transform;
                 }
             }
+            */
         }
         
     }
