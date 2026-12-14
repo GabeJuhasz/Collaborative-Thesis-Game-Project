@@ -50,6 +50,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/pi/UI/Planet Select.unity
     guid: 14f54940a111208459c60aa00bf20a16
+  - enabled: 1
+    path: Assets/Scenes/pi/main menu/End credits.unity
+    guid: 31d35dbd37815aa448fb3f9e4e8ec1ce
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 289c1b55c9541489481df5cc06664110, type: 3}
   m_UseUCBPForAssetBundles: 0
