@@ -3693,6 +3693,7 @@ GameObject:
   - component: {fileID: 347597654}
   - component: {fileID: 347597653}
   - component: {fileID: 347597657}
+  - component: {fileID: 347597658}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Enemy
@@ -3805,6 +3806,7 @@ MonoBehaviour:
   player: {fileID: 1547057075}
   bullet: {fileID: 5909616185669085304, guid: f025d6aead70cb04a8c25e62ab4689eb, type: 3}
   missile: {fileID: 3752273602162701079, guid: 07d0c6bdda3593143bee3e4bc7e11d15, type: 3}
+  explosion: {fileID: 123533488570640167, guid: 0256553b7f6f5d444b2680dcc8271e96, type: 3}
   hp: 100
   atk: 1
   checkpoints:
@@ -3816,10 +3818,37 @@ MonoBehaviour:
   atCheckpoint: 0
   speed: 50
   goingTowards: {fileID: 1397645163}
-  toggle: 0.002
+  toggle: 0.005
   going: 0
   waitTime: 1
   waitProgress: 0
+--- !u!54 &347597658
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 347597652}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &389533319
 GameObject:
   m_ObjectHideFlags: 0
@@ -8661,7 +8690,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 759204478}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -16169,7 +16198,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1301876650}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -17685,7 +17714,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1397645163}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -22855,7 +22884,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1717547014}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -26858,7 +26887,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2062825777}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1

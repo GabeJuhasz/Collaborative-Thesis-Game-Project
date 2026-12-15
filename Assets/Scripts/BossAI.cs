@@ -10,6 +10,8 @@ public class BossAI : MonoBehaviour
 
     public GameObject missile;
 
+    public GameObject explosion;
+
     public float hp;
     public float atk;
 
@@ -88,8 +90,25 @@ public class BossAI : MonoBehaviour
         {
             Phase3();
         }
+
+        if (hp <= 0)
+        {
+            Die();
+        }
     }
 
+    public void Die()
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 spawnPosition = transform.position;
+            spawnPosition.x += Random.Range(-5f, 5f);
+            spawnPosition.y += Random.Range(-5f, 5f);
+            spawnPosition.z += Random.Range(-5f, 5f);
+            GameObject newexplosion = Instantiate(explosion, spawnPosition, Quaternion.identity);
+        }
+        Destroy(gameObject);
+    }
     public void MoveCheckpoints()
     {
        float pick = Random.Range(0f, 100f);

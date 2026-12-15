@@ -42,13 +42,13 @@ public class HoverAPlanet : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             if (planetNumber == 3)
             {
                 orbit.call3 = true;
-                LevelTracker.level = "Level 1";
+                LevelTracker.level = "MagmaLevel";
             }
 
             if (planetNumber == 4)
             {
                 orbit.call4 = true;
-                LevelTracker.level = "MagmaLevel";
+                LevelTracker.level = "Level 1";
             }
 
             if (planetNumber == 5)
