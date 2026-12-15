@@ -1753,7 +1753,7 @@ MonoBehaviour:
     connection:
     - {fileID: 636308741}
     - {fileID: 246000031}
-  - sceneName: Magma level
+  - sceneName: MagmaLevel
     planet: {fileID: 141388808}
     button: {fileID: 803765315}
     nameLabel: {fileID: 1396380689}
@@ -1762,7 +1762,7 @@ MonoBehaviour:
     connection:
     - {fileID: 463155360}
     - {fileID: 1736016580}
-  - sceneName: snow level
+  - sceneName: Level 1
     planet: {fileID: 1502831369}
     button: {fileID: 1739933996}
     nameLabel: {fileID: 385976671}
@@ -1771,7 +1771,7 @@ MonoBehaviour:
     connection:
     - {fileID: 1574632114}
     - {fileID: 157198342}
-  - sceneName: boss planet
+  - sceneName: Head Quarters Level
     planet: {fileID: 1648392405}
     button: {fileID: 2076241382}
     nameLabel: {fileID: 769862458}
