@@ -29,7 +29,7 @@ public class HpAndShieldBars : MonoBehaviour
         hp = maxHp;
         shield = maxShiled;
         myMaterial = shiledObject.GetComponent<Renderer>().material;
-        
+        shiledObject = GameObject.FindGameObjectWithTag("Shield");
     }
 
     // Update is called once per frame
