@@ -150,10 +150,16 @@ public class EnemySpawner : MonoBehaviour
 
                 if (missionNum < towers.Length)
                 {
-                    missionNum = towerNum + 1f;
+                    
                     ObjectiveCheck.towersBroken++;
+                        missionNum = towerNum + 1f;
 
-                    missionMarker.missionPoint = towers[(int)missionNum].transform;
+                    if (missionNum < towers.Length)
+                    {
+                        missionMarker.missionPoint = towers[(int)missionNum].transform;
+                    }
+                    
+                    
                 }
 
             }
