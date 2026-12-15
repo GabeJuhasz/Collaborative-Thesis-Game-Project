@@ -31,10 +31,21 @@ public class BossAI : MonoBehaviour
     public float waitTime;
 
     public float waitProgress;
+
+    public bool atPlace;
+
+    public RectTransform HPBar;
+
+    public GameObject HPBorder;
+
+    public GameObject HPBAR;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         atCheckpoint = 0f;
+
+        HPBAR.SetActive(true);
+        HPBorder.SetActive(true);
     }
 
     // Update is called once per frame
@@ -44,7 +55,8 @@ public class BossAI : MonoBehaviour
         {
             waitProgress += Time.deltaTime;
         }
-        
+
+        HPBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, (hp * 8f));
 
         if (waitProgress >= waitTime)
         {
@@ -59,10 +71,11 @@ public class BossAI : MonoBehaviour
             
             MoveCheckpoints();
             waitProgress = 0f;
+            atPlace = false;
             
         }
 
-        if (Vector3.Distance(goingTowards.transform.position, transform.position) > toggle)
+        if ((Vector3.Distance(goingTowards.transform.position, transform.position) > toggle) && !atPlace)
         {
             going = true;
             speed = 50;
@@ -72,8 +85,10 @@ public class BossAI : MonoBehaviour
         else
         {
             going = false;
+            atPlace = true;
             speed = 0f;
             transform.LookAt(player.transform.position);
+            transform.position = checkpoints[(int)atCheckpoint].transform.position;
         }
 
         if (Input.GetKeyDown("o"))
