@@ -24,10 +24,18 @@ public class Explosion : MonoBehaviour
 
         for (int i = 0; i < enemies.Length; i++)
         {
-            if (Vector3.Distance(enemies[i].transform.position, transform.position) < 2)
+            if (!(enemies[i].gameObject.name == "Boss"))
             {
-                enemies[i].GetComponent<EnemyStats>().hp -= damage;
+                if (Vector3.Distance(enemies[i].transform.position, transform.position) < 2)
+                {
+                    enemies[i].GetComponent<EnemyStats>().hp -= damage;
+                }
             }
+            else
+            {
+                enemies[i].gameObject.GetComponent<BossAI>().hp -= damage;
+            }
+                
         }
     }
 }

@@ -53,6 +53,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/pi/main menu/End credits.unity
     guid: 31d35dbd37815aa448fb3f9e4e8ec1ce
+  - enabled: 1
+    path: Assets/Scenes/MagmaLevel.unity
+    guid: 8dd652e32da0a654b99fed83fdcf7a3a
+  - enabled: 1
+    path: Assets/Scenes/Head Quarters Level.unity
+    guid: b78a5ec3e94be564491cda08a39e76b8
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 289c1b55c9541489481df5cc06664110, type: 3}
   m_UseUCBPForAssetBundles: 0

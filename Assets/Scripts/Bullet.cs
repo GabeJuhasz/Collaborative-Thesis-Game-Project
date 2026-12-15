@@ -68,7 +68,15 @@ public class Bullet : MonoBehaviour
         if (collision.gameObject.CompareTag("Enemy"))
         {
             //print("Hit an enemy: " + collision.gameObject.name);
-            collision.gameObject.GetComponent<EnemyStats>().hp -= damage;
+            if (!(collision.gameObject.name == "Boss"))
+            {
+                collision.gameObject.GetComponent<EnemyStats>().hp -= damage;
+            }
+            else
+            {
+                collision.gameObject.GetComponent<BossAI>().hp -= damage;
+            }
+            
             Destroy(gameObject);
         }
     }
